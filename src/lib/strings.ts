@@ -116,6 +116,9 @@ export const S = {
   batchTitle: 'Sending to your chat',
   batchDoneTitle: 'All done',
   batchCancelledTitle: 'Cancelled',
+  batchLostTitle: 'No longer tracked',
+  batchLost:
+    "The server doesn't have this download any more. Check your chat for the videos that arrived.",
   /** Same wording as the bot's progress message (messages.bulk_progress). */
   batchProgress: (batch: number, batches: number, done: number, total: number, failed: number) =>
     `Batch ${batch}/${batches} · ${done}/${total} done${failed ? ` · ${failed} failed` : ''}`,

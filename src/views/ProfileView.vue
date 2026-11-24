@@ -151,6 +151,7 @@ function focusStepHeading(): void {
         :rows="store.currentRows"
         :failed-rows="store.failedRows"
         :cancelling="store.cancelling"
+        :lost="store.lost"
         :can-open-chat="tg.hasBotLink"
         @open-chat="tg.openBotChat"
         @cancel="store.cancel"

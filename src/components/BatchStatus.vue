@@ -15,29 +15,35 @@ const props = defineProps<{
   rows: BatchRow[]
   failedRows: BatchRow[]
   cancelling: boolean
+  /** The server forgot the job: stop showing it as running. */
+  lost: boolean
   canOpenChat: boolean
 }>()
 
 const emit = defineEmits<{ openChat: []; cancel: [] }>()
 
-const running = computed(() => props.job.state === 'running')
+const running = computed(() => props.job.state === 'running' && !props.lost)
 const title = computed(() =>
-  running.value
-    ? S.batchTitle
-    : props.job.state === 'cancelled'
-      ? S.batchCancelledTitle
-      : S.batchDoneTitle,
+  props.lost
+    ? S.batchLostTitle
+    : running.value
+      ? S.batchTitle
+      : props.job.state === 'cancelled'
+        ? S.batchCancelledTitle
+        : S.batchDoneTitle,
 )
 const summary = computed(() =>
-  running.value
-    ? S.batchProgress(
-        props.job.batch,
-        props.job.batches,
-        props.job.done,
-        props.job.total,
-        props.job.failed,
-      )
-    : S.batchSummary(props.job.done, props.job.total, props.job.failed),
+  props.lost
+    ? S.batchLost
+    : running.value
+      ? S.batchProgress(
+          props.job.batch,
+          props.job.batches,
+          props.job.done,
+          props.job.total,
+          props.job.failed,
+        )
+      : S.batchSummary(props.job.done, props.job.total, props.job.failed),
 )
 /** Share of videos that are final (sent, not sent or cancelled). */
 const fraction = computed(() => {

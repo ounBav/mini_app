@@ -482,3 +482,25 @@ describe('bulk job view', () => {
     expect(error).not.toHaveBeenCalled()
   })
 })
+
+describe('forgotten job', () => {
+  it('a job the server no longer knows stops polling and shows a final state', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    const { profile } = await ready()
+    profile.setInput('abc')
+    await profile.search()
+    profile.selectAll()
+    routes['POST /api/tiktok/scan/scan-1/send'] = () => json(200, bulk())
+    await profile.send()
+    routes['GET /api/tiktok/batches/bk1'] = () => json(404, { detail: { code: 'E-NOTFOUND' } })
+    await vi.advanceTimersByTimeAsync(3_000)
+    expect(profile.lost).toBe(true)
+    expect(profile.batchFinished).toBe(true)
+    expect(profile.currentRows).toEqual([])
+    const polls = calls.filter((c) => c.key === 'GET /api/tiktok/batches/bk1').length
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(calls.filter((c) => c.key === 'GET /api/tiktok/batches/bk1').length).toBe(polls)
+    profile.reset()
+    expect(profile.lost).toBe(false)
+  })
+})

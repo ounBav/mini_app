@@ -100,6 +100,9 @@ export const useProfileStore = defineStore('profile', () => {
   /** The bulk job being followed (server view). */
   const job = shallowRef<BatchView | null>(null)
   const cancelling = ref(false)
+  /** The server no longer knows the job (forgotten after 24 h, or lost in a restart without a
+   * database). Shown as a final state instead of a progress screen that never moves. */
+  const lost = ref(false)
   const error = shallowRef<ProfileError | null>(null)
   /** Username of the search in flight or on screen (for copy and errors). */
   const searched = ref('')
@@ -123,7 +126,9 @@ export const useProfileStore = defineStore('profile', () => {
   const selectAllCount = computed(() => Math.min(scan.value?.count ?? 0, maxSend.value))
 
   const batchUser = computed(() => job.value?.username ?? '')
-  const batchFinished = computed(() => job.value !== null && job.value.state !== 'running')
+  const batchFinished = computed(
+    () => job.value !== null && (job.value.state !== 'running' || lost.value),
+  )
   const batchCounts = computed(() => ({
     total: job.value?.total ?? 0,
     done: job.value?.done ?? 0,
@@ -145,7 +150,7 @@ export const useProfileStore = defineStore('profile', () => {
   /** The current batch only: a 500-video job must not render 500 rows. */
   const currentRows = computed<BatchRow[]>(() => {
     const j = job.value
-    if (!j || j.state !== 'running') return []
+    if (!j || j.state !== 'running' || lost.value) return []
     const start = (j.batch - 1) * j.batch_size
     return j.items.slice(start, start + j.batch_size).map(toRow)
   })
@@ -282,6 +287,7 @@ export const useProfileStore = defineStore('profile', () => {
   function follow(view: BatchView): void {
     job.value = view
     cancelling.value = view.cancelling
+    lost.value = false
     step.value = 'sent'
     startBatchPolling()
   }
@@ -387,7 +393,11 @@ export const useProfileStore = defineStore('profile', () => {
       } catch (err) {
         const e = toApiError(err)
         if (app.handleAuthError(e.code)) return
-        if (e.code === 'E-NOTFOUND') return // finished and forgotten by the server
+        if (e.code === 'E-NOTFOUND') {
+          lost.value = true
+          tg.haptic('warning')
+          return
+        }
         delay = BATCH_POLL_BACKOFF_MS // network blip or the server restarting
       }
       if (step.value !== 'sent') return
@@ -408,6 +418,7 @@ export const useProfileStore = defineStore('profile', () => {
     clearScan()
     job.value = null
     cancelling.value = false
+    lost.value = false
     meta = new Map()
     error.value = null
     touched.value = false
@@ -468,6 +479,7 @@ export const useProfileStore = defineStore('profile', () => {
     sending,
     job,
     cancelling,
+    lost,
     error,
     searched,
     // derived
