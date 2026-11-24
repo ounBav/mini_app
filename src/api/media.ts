@@ -1,4 +1,6 @@
 import type {
+  ActiveBatchResponse,
+  BatchView,
   CancelResponse,
   DiscardResponse,
   ScanRequest,
@@ -54,8 +56,8 @@ export function fileUrl(downloadPath: string): string {
   return apiUrl(downloadPath)
 }
 
-/** Listing a profile pages through TikTok's API (up to ~90 s server-side, profiles.SCAN_TIMEOUT). */
-const SCAN_TIMEOUT_MS = 100_000
+/** Listing a profile pages through TikTok's API (up to 150 s server-side, profiles.SCAN_TIMEOUT). */
+const SCAN_TIMEOUT_MS = 160_000
 
 export function scanProfile(body: ScanRequest, signal?: AbortSignal): Promise<ScanResponse> {
   return request<ScanResponse>('POST', '/api/tiktok/scan', {
@@ -79,4 +81,22 @@ export function discardScan(keepalive = false): Promise<DiscardResponse> {
     keepalive,
     timeoutMs: 5_000,
   })
+}
+
+/** Live state of a bulk job. Compact by default (polled); full adds url/title/thumbnail. */
+export function getBatch(id: string, full = false, signal?: AbortSignal): Promise<BatchView> {
+  const query = full ? '?full=true' : ''
+  return request<BatchView>('GET', `/api/tiktok/batches/${encodeURIComponent(id)}${query}`, {
+    signal,
+  })
+}
+
+/** The user's running bulk job (reopening the app), or null. */
+export function getActiveBatch(signal?: AbortSignal): Promise<ActiveBatchResponse> {
+  return request<ActiveBatchResponse>('GET', '/api/tiktok/batches/active', { signal })
+}
+
+/** Stop a bulk job: pending videos are dropped, running ones stop before upload. */
+export function cancelBatch(id: string): Promise<BatchView> {
+  return request<BatchView>('POST', `/api/tiktok/batches/${encodeURIComponent(id)}/cancel`)
 }

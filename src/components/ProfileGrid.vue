@@ -9,14 +9,15 @@ defineProps<{
   scan: ScanResponse
   selected: Set<string>
   count: number
-  maxSend: number
+  /** How many "Select all" picks: the whole listing, capped by max_send. */
+  selectAllCount: number
   atLimit: boolean
   disabled?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: [video: ProfileVideo]
-  selectFirst: []
+  selectAll: []
   clear: []
 }>()
 
@@ -41,7 +42,7 @@ const broken = reactive(new Set<string>())
         class="shrink-0 rounded-full bg-primary-soft px-3 py-1 text-[12px] font-bold tabular-nums text-accent"
         aria-live="polite"
       >
-        {{ S.selectedCount(count, maxSend) }}
+        {{ S.selectedCount(count) }}
       </span>
     </header>
 
@@ -51,9 +52,9 @@ const broken = reactive(new Set<string>())
         type="button"
         class="min-h-tap shrink-0 px-2 text-[14px] font-bold text-accent disabled:opacity-50"
         :disabled="disabled"
-        @click="count ? emit('clear') : emit('selectFirst')"
+        @click="count ? emit('clear') : emit('selectAll')"
       >
-        {{ count ? S.selectNone : S.selectAll(Math.min(maxSend, scan.count)) }}
+        {{ count ? S.selectNone : S.selectAll(selectAllCount) }}
       </button>
     </div>
 
