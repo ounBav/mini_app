@@ -35,8 +35,8 @@ const usage = computed(() =>
       :aria-label="usage"
     >
       <span aria-hidden="true">
-        {{ me.usage_today }}/{{ me.limit_per_day
-        }}<span class="ml-1 max-[379px]:hidden">{{ S.usageSuffix }}</span>
+        {{ me.usage_today }}<template v-if="me.limit_per_day">/{{ me.limit_per_day }}</template
+        ><span class="ml-1 max-[379px]:hidden">{{ S.usageSuffix }}</span>
       </span>
     </span>
   </header>

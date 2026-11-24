@@ -86,3 +86,11 @@ describe('errors', () => {
     expect(isDailyLimit(59)).toBe(false)
   })
 })
+
+describe('usage badge', () => {
+  it('shows a plain count when there is no daily limit', async () => {
+    const { S } = await import('@/lib/strings')
+    expect(S.usage(12, null)).toBe('12 today')
+    expect(S.usage(12, 30)).toBe('12/30 today')
+  })
+})

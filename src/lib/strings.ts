@@ -4,7 +4,8 @@
 export const S = {
   appTitle: 'Media Downloader',
   tagline: 'Save videos and audio from YouTube, TikTok and Facebook',
-  usage: (used: number, limit: number) => `${used}/${limit} today`,
+  usage: (used: number, limit: number | null) =>
+    limit ? `${used}/${limit} today` : `${used} today`,
   usageSuffix: 'today',
 
   // Paste link

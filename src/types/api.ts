@@ -90,7 +90,8 @@ export interface PlatformInfo {
 export interface MeResponse {
   user: { id: number; first_name: string; username: string | null }
   usage_today: number
-  limit_per_day: number
+  /** DAILY_DOWNLOAD_LIMIT; null = unlimited (the server default). */
+  limit_per_day: number | null
   limit_per_minute: number
   max_upload_mb: number
   platforms: PlatformInfo[]
