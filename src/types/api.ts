@@ -90,7 +90,8 @@ export interface PlatformInfo {
 export interface MeResponse {
   user: { id: number; first_name: string; username: string | null }
   usage_today: number
-  limit_per_day: number
+  /** DAILY_DOWNLOAD_LIMIT; null = unlimited (the server default). */
+  limit_per_day: number | null
   limit_per_minute: number
   max_upload_mb: number
   platforms: PlatformInfo[]
@@ -99,8 +100,10 @@ export interface MeResponse {
   file_ttl_min: number
   /** TikTok profile tab: "All" lists at most this many videos. Absent on older servers. */
   profile_max_videos?: number
-  /** TikTok profile tab: most videos one batch may send. */
+  /** TikTok profile tab: most videos one bulk job may send. */
   profile_max_send?: number
+  /** Bulk jobs are processed in batches of this many videos (BATCH_SIZE). */
+  batch_size?: number
 }
 
 /** POST /api/info body (InfoIn). */
@@ -202,6 +205,8 @@ export interface ScanResponse {
   /** "All" stopped at the server cap: the profile may have more videos. */
   truncated: boolean
   max_send: number
+  /** BATCH_SIZE: the bulk job runs this many videos per batch. */
+  batch_size?: number
   expires_at: string
   videos: ProfileVideo[]
 }
@@ -211,18 +216,49 @@ export interface SendVideosRequest {
   video_ids: string[]
 }
 
+/** One video of a bulk job (batches.py). "toobig": over the upload limit even at 360p. */
+export type BulkItemStatus = 'pending' | 'running' | 'done' | 'failed' | 'toobig' | 'cancelled'
+
 export interface BatchItem {
   video_id: string
-  /** Job id to follow via GET /api/downloads; null when served from the bot's cache. */
-  id: string | null
-  status: 'queued' | 'done' | 'failed'
+  status: BulkItemStatus
+  error_code: string | null
+  /** Only with ?full=true and in GET /api/tiktok/batches/active. */
+  url?: string
+  title?: string
+  thumbnail?: string | null
+  duration?: number | null
 }
 
-/** POST /api/tiktok/scan/{scan_id}/send response. */
-export interface SendVideosResponse {
+/** A bulk job (batches._view): one user selection, processed in batches of batch_size. */
+export interface BatchView {
+  id: string
   username: string
+  state: 'running' | 'done' | 'cancelled'
+  /** Cancel was requested; the running videos are still stopping. */
+  cancelling: boolean
+  total: number
+  batch_size: number
+  batches: number
+  /** Current batch, 1-based. */
+  batch: number
+  /** Sent to the chat. */
+  done: number
+  /** Not sent: failed after retries or too big (includes toobig). */
+  failed: number
+  toobig: number
+  cancelled: number
+  pending: number
+  running: number
   items: BatchItem[]
-  queued: number
+}
+
+/** POST /api/tiktok/scan/{scan_id}/send response (compact items). */
+export type SendVideosResponse = BatchView
+
+/** GET /api/tiktok/batches/active: the running job with full items, or null. */
+export interface ActiveBatchResponse {
+  batch: BatchView | null
 }
 
 /** POST /api/tiktok/scan/discard */

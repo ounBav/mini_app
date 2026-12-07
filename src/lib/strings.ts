@@ -4,7 +4,8 @@
 export const S = {
   appTitle: 'Media Downloader',
   tagline: 'Save videos and audio from YouTube, TikTok and Facebook',
-  usage: (used: number, limit: number) => `${used}/${limit} today`,
+  usage: (used: number, limit: number | null) =>
+    limit ? `${used}/${limit} today` : `${used} today`,
   usageSuffix: 'today',
 
   // Paste link
@@ -103,8 +104,8 @@ export const S = {
   searchingHint: 'Large profiles can take up to a minute.',
   profileCount: (count: number) => `${count} video${count === 1 ? '' : 's'}`,
   profileTruncated: 'Showing the latest ones only.',
-  selectedCount: (n: number, max: number) => `${n}/${max} selected`,
-  selectAll: (max: number) => `Select ${max}`,
+  selectedCount: (n: number) => `${n} selected`,
+  selectAll: (n: number) => `Select all (${n})`,
   selectNone: 'Clear',
   selectLimit: (max: number) => `You can send up to ${max} videos at a time.`,
   selectVideo: (title: string) => `Select video: ${title}`,
@@ -114,6 +115,19 @@ export const S = {
   newSearch: 'New search',
   batchTitle: 'Sending to your chat',
   batchDoneTitle: 'All done',
+  batchCancelledTitle: 'Cancelled',
+  batchLostTitle: 'No longer tracked',
+  batchLost:
+    "The server doesn't have this download any more. Check your chat for the videos that arrived.",
+  /** Same wording as the bot's progress message (messages.bulk_progress). */
+  batchProgress: (batch: number, batches: number, done: number, total: number, failed: number) =>
+    `Batch ${batch}/${batches} · ${done}/${total} done${failed ? ` · ${failed} failed` : ''}`,
+  batchCurrent: (batch: number, batches: number) => `Batch ${batch} of ${batches}`,
+  batchFailedTitle: (n: number) => `Not sent (${n})`,
+  batchFailedHint: 'Failed after retries or too big for Telegram. The bot sends you their links.',
+  cancelBatch: 'Cancel download',
+  cancellingBatch: 'Cancelling… videos already sent stay in the chat.',
+  batchBusy: 'You already have a bulk download running. Here it is.',
   batchBody: 'The bot sends each video to your chat. You can close the app.',
   batchSummary: (done: number, total: number, failed: number) =>
     failed ? `${done} of ${total} sent · ${failed} failed` : `${done} of ${total} sent`,
@@ -121,7 +135,8 @@ export const S = {
     queued: 'Waiting',
     working: 'Downloading…',
     done: 'Sent',
-    failed: 'Failed',
+    failed: 'Not sent',
+    cancelled: 'Cancelled',
   },
   listCleared: 'List cleared.',
 

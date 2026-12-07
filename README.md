@@ -192,21 +192,33 @@ the bot chat:
 ```
 search ─▶ POST /api/tiktok/scan {username:"abc", limit: 10|50|100|"all"}   ("all" ≤ PROFILE_MAX_VIDEOS)
             → {scan_id, videos:[{id,url,title,duration,thumbnail,view_count}], max_send, …}
-pick ───▶ up to max_send videos (PROFILE_MAX_SEND, default 10)
-send ───▶ POST /api/tiktok/scan/{scan_id}/send {video_ids}   → one summary message in the chat,
-            one chat-delivery job per video; the server forgets the listing
-follow ─▶ GET /api/downloads every 3 s until every video is sent or failed
+pick ───▶ tap videos, or "Select all (N)": every video of the listing (PROFILE_MAX_SEND, default 500)
+send ───▶ POST /api/tiktok/scan/{scan_id}/send {video_ids}   → one bulk job; the server forgets the
+            listing and posts ONE progress message in the chat (edited, with a Cancel button)
+follow ─▶ GET /api/tiktok/batches/{id} every 3 s (compact) until state is done | cancelled
+cancel ─▶ POST /api/tiktok/batches/{id}/cancel
+reopen ─▶ GET /api/tiktok/batches/active → the running job with titles (app closed, server restarted)
 ```
+
+- **Batches.** The server runs the job in batches of `BATCH_SIZE` (10), one batch after another,
+  `BATCH_CONCURRENCY` (2) videos at a time. The app shows "Batch 7/50 · 63/500 done · 2 failed",
+  a progress bar, the current batch only (500 rows would be heavy on low-end phones) and the
+  videos that were not sent.
+- **One job per user.** Sending again while a job runs (`E-BUSY`) opens the running job.
+- **Survives restarts.** Job state is kept in dlbot's database (`DATABASE_URL`), so a Render
+  restart resumes the job from its unfinished batch and the app picks it up again.
 
 - **One-time list.** It lives only in memory: the Pinia store (never `sessionStorage`) and one
   slot per user on the server. It is dropped after sending, on a new search or Back, when the app
   closes (`pagehide` → `POST /api/tiktok/scan/discard` with `keepalive`), after
   `PROFILE_SCAN_TTL_MIN` (15 min), or when dlbot restarts.
-- **Limits.** A batch counts against the daily limit, all or nothing (`E-QUOTA` tells how many are
-  left). Searches: `PROFILE_SCAN_RATE_PER_MINUTE` (3) per user.
+- **Limits.** No daily limit by default (`DAILY_DOWNLOAD_LIMIT=0`; the header shows "12 today"). If
+  the server sets one, a job counts against it all or nothing (`E-QUOTA` tells how many are left).
+  Searches: `PROFILE_SCAN_RATE_PER_MINUTE` (3) per user.
 - **Reliability.** TikTok refuses some profile requests at random (`E-PROFILE`, shown with
   _Try again_). dlbot needs `curl-cffi` installed for this tab (it is in `requirements.txt`).
-  A failed video in a batch gets its own short message in the chat.
+  Failed videos are retried twice; files over 50 MB are retried at 480p, then 360p. What still
+  fails is listed once, with links, in a report message at the end of the job.
 
 ## Cold starts (Render free plan)
 
@@ -268,7 +280,10 @@ Run in Telegram iOS, Android and Desktop, in both light and dark themes.
       to the chat → open it → ⋯ → **Save to Gallery**. This counts as one more download today.
 - [ ] Audio (MP3) shows no Gallery button.
 - [ ] **TikTok profile**: `@username` + _Last 10_ → grid of 10 videos; select 3 → **Send 3 to
-      Telegram** → one summary message, then 3 videos arrive in the chat; the status list ends at "All done".
-- [ ] Selecting more than the batch limit shows "You can send up to 10 videos at a time."
+      Telegram** → one progress message, then 3 videos arrive in the chat; the status ends at "All done".
+- [ ] _All_ on a big profile → **Select all (500)** → "500 selected" → send → "Batch 1/50 · 0/500 done";
+      the chat message is edited in place, never one message per video.
+- [ ] **Cancel download** (app) or 🛑 Cancel (chat) mid-job: remaining batches stop; the message says "Cancelled".
+- [ ] Close the app mid-job and reopen the profile tab: the running job comes back.
 - [ ] Unknown or private profile shows its own message; Back returns to the search.
 - [ ] Close the app on the results screen, reopen: the search screen is empty (the list was not kept).

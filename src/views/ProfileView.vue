@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, watchEffect } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import BatchStatus from '@/components/BatchStatus.vue'
 import ErrorState from '@/components/ErrorState.vue'
@@ -76,6 +76,7 @@ const backHandler = computed(() => (store.step === 'search' ? null : store.back)
 
 watchEffect(() => tg.setMainButton(mainButton.value))
 watchEffect(() => tg.setBackButton(backHandler.value))
+onMounted(() => void store.restore()) // a bulk job that is still running
 onBeforeUnmount(() => {
   tg.setMainButton(null)
   tg.setBackButton(null)
@@ -135,23 +136,25 @@ function focusStepHeading(): void {
         :scan="store.scan"
         :selected="store.selectedSet"
         :count="store.selected.length"
-        :max-send="store.maxSend"
+        :select-all-count="store.selectAllCount"
         :at-limit="store.atLimit"
         :disabled="store.sending"
         @toggle="store.toggle"
-        @select-first="store.selectFirst"
+        @select-all="store.selectAll"
         @clear="store.clearSelection"
       />
 
       <BatchStatus
-        v-else-if="store.step === 'sent'"
+        v-else-if="store.step === 'sent' && store.job"
         key="sent"
-        :rows="store.batch"
-        :username="store.batchUser"
-        :finished="store.batchFinished"
-        :counts="store.batchCounts"
+        :job="store.job"
+        :rows="store.currentRows"
+        :failed-rows="store.failedRows"
+        :cancelling="store.cancelling"
+        :lost="store.lost"
         :can-open-chat="tg.hasBotLink"
         @open-chat="tg.openBotChat"
+        @cancel="store.cancel"
       />
 
       <ErrorState
