@@ -15,6 +15,7 @@ const solidClass = computed(
       youtube: 'bg-brand-youtube text-white',
       tiktok: 'bg-brand-tiktok text-white shadow-[inset_3px_0_0_#25F4EE]',
       facebook: 'bg-brand-facebook text-white',
+      douyin: 'bg-brand-douyin text-white shadow-[inset_3px_0_0_#FE2C55]',
     })[props.platform],
 )
 </script>
