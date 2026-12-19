@@ -1,6 +1,6 @@
 // Mirrors apps/bot/app/api.py in dlbot (the source of truth). Field names are the wire names.
 
-export type Platform = 'youtube' | 'tiktok' | 'facebook'
+export type Platform = 'youtube' | 'tiktok' | 'facebook' | 'douyin'
 export type MediaFormat = 'video' | 'audio'
 /** downloader.QUALITY_LADDER: the short side of the frame. */
 export type Quality = 360 | 480 | 720 | 1080
@@ -121,6 +121,10 @@ export interface InfoResponse {
   thumbnail: string | null
   has_video: boolean
   qualities: Quality[]
+  /** Extractor's video id; null when it returned none (older servers omit the field). */
+  video_id?: string | null
+  /** Caption/description as published; null when absent. Often equal to the title on Douyin. */
+  description?: string | null
 }
 
 /** POST /api/downloads body (DownloadIn). */

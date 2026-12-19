@@ -1,5 +1,6 @@
-import type { ErrorCode, MediaFormat, Quality } from '@/types/api'
+import type { ErrorCode, MediaFormat, Platform, Quality } from '@/types/api'
 import { formatWait } from './format'
+import { PLATFORM_LABELS } from './platforms'
 
 export interface ErrorContext {
   maxMb: number
@@ -7,6 +8,8 @@ export interface ErrorContext {
   username?: string
   format: MediaFormat
   quality: Quality | null
+  /** Platform of the link, when known: names the site in platform-specific errors. */
+  platform?: Platform | null
 }
 
 export interface ErrorView {
@@ -45,7 +48,7 @@ export function describeError(
     case 'E-UNSUPPORTED':
       return {
         title: "Can't read this link",
-        message: 'I support public TikTok, YouTube and Facebook videos.',
+        message: 'I support public TikTok, Douyin, YouTube and Facebook videos.',
       }
     case 'E-PRIVATE':
       return {
@@ -97,7 +100,7 @@ export function describeError(
     case 'E-BLOCKED':
       return {
         title: 'Temporarily blocked',
-        message: 'YouTube is blocking our server right now. Please try again later.',
+        message: `${ctx.platform ? PLATFORM_LABELS[ctx.platform] : 'The site'} is blocking our server right now. Please try again later.`,
       }
     case 'E-GEO':
       return {

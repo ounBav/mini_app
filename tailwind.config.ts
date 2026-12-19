@@ -29,6 +29,7 @@ export default {
           tiktok: '#000000',
           'tiktok-cyan': '#25F4EE',
           facebook: '#0866FF',
+          douyin: '#161823',
         },
       },
       fontFamily: {

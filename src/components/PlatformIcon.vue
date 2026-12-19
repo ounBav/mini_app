@@ -29,6 +29,18 @@ withDefaults(defineProps<{ platform: Platform; size?: number }>(), { size: 20 })
         fill="#fff"
       />
     </template>
+    <template v-else-if="platform === 'douyin'">
+      <rect x="1" y="1" width="22" height="22" rx="6" fill="#161823" />
+      <path
+        d="M10 6.5v7.6a2.4 2.4 0 1 1-1.6-2.3V9.3L16 7.5v6.6a2.4 2.4 0 1 1-1.6-2.3V5.5z"
+        fill="#FE2C55"
+        transform="translate(0.8 0.6)"
+      />
+      <path
+        d="M10 6.5v7.6a2.4 2.4 0 1 1-1.6-2.3V9.3L16 7.5v6.6a2.4 2.4 0 1 1-1.6-2.3V5.5z"
+        fill="#fff"
+      />
+    </template>
     <template v-else>
       <circle cx="12" cy="12" r="10.5" fill="#0866FF" />
       <path

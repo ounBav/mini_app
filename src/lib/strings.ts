@@ -3,7 +3,7 @@
 
 export const S = {
   appTitle: 'Media Downloader',
-  tagline: 'Save videos and audio from YouTube, TikTok and Facebook',
+  tagline: 'Save videos and audio from YouTube, TikTok, Douyin and Facebook',
   usage: (used: number, limit: number | null) =>
     limit ? `${used}/${limit} today` : `${used} today`,
   usageSuffix: 'today',
@@ -15,7 +15,7 @@ export const S = {
   steps: ['Link', 'Format', 'Download', 'Save'],
   stepsLabel: 'Steps',
   linkLabel: 'Video link',
-  linkPlaceholder: 'Paste a TikTok, YouTube or Facebook link',
+  linkPlaceholder: 'Paste a TikTok, Douyin, YouTube or Facebook link',
   paste: 'Paste',
   clear: 'Clear link',
   detected: (label: string) => `${label} link detected`,

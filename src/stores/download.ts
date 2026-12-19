@@ -14,7 +14,7 @@ import {
 import { isServerReachable } from '@/api/client'
 import { useTelegram } from '@/composables/useTelegram'
 import { CONFIG_PROBLEM, WAKE_UP_AFTER_MS, WAKE_UP_DEADLINE_MS } from '@/config'
-import { describeError, type ErrorView } from '@/lib/errors'
+import { describeError, type ErrorContext, type ErrorView } from '@/lib/errors'
 import { defaultQuality, lowerQuality } from '@/lib/format'
 import { clearSession, loadSession, saveSession } from '@/lib/session'
 import { canShareFiles, fetchAsFile } from '@/lib/share'
@@ -110,11 +110,10 @@ export const useDownloadStore = defineStore('download', () => {
 
   const errorView = computed<ErrorView | null>(() =>
     error.value
-      ? describeError(
-          error.value.code,
-          { maxMb: maxMb.value, format: format.value, quality: quality.value },
-          { retryAfter: error.value.retryAfter, maxDuration: error.value.maxDuration },
-        )
+      ? describeError(error.value.code, errorCtx(), {
+          retryAfter: error.value.retryAfter,
+          maxDuration: error.value.maxDuration,
+        })
       : null,
   )
 
@@ -548,8 +547,12 @@ export const useDownloadStore = defineStore('download', () => {
     }
   }
 
-  function errorCtx() {
-    return { maxMb: maxMb.value, format: format.value, quality: quality.value }
+  function errorCtx(): ErrorContext {
+    const platform =
+      info.value?.platform ??
+      job.value?.platform ??
+      (link.value.state === 'ok' ? link.value.platform : null)
+    return { maxMb: maxMb.value, format: format.value, quality: quality.value, platform }
   }
 
   async function save(): Promise<void> {

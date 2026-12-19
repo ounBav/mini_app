@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { formatDuration } from '@/lib/format'
 import { S } from '@/lib/strings'
 import type { InfoResponse } from '@/types/api'
@@ -7,6 +7,12 @@ import PlatformBadge from './PlatformBadge.vue'
 import Skeleton from './Skeleton.vue'
 
 const props = defineProps<{ info: InfoResponse | null; loading: boolean }>()
+
+/** Shown only when the extractor returned one that adds something beyond the title. */
+const description = computed(() => {
+  const text = props.info?.description?.trim()
+  return text && text !== props.info?.title.trim() ? text : null
+})
 
 const imgLoaded = ref(false)
 const imgFailed = ref(false)
@@ -89,6 +95,13 @@ watch(
         </h2>
         <p v-if="info.uploader" class="truncate text-[14px] text-hint">
           {{ S.by(info.uploader) }}
+        </p>
+        <p
+          v-if="description"
+          class="line-clamp-2 whitespace-pre-line text-[13px] leading-snug text-hint"
+          data-testid="preview-description"
+        >
+          {{ description }}
         </p>
       </template>
     </div>

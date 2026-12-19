@@ -24,6 +24,18 @@ export const DEFAULT_PLATFORMS: PlatformInfo[] = [
     label: 'Facebook',
     hosts: ['facebook.com', 'fb.watch', 'm.facebook.com', 'web.facebook.com', 'www.facebook.com'],
   },
+  {
+    key: 'douyin',
+    label: 'Douyin',
+    hosts: [
+      'douyin.com',
+      'iesdouyin.com',
+      'm.douyin.com',
+      'v.douyin.com',
+      'www.douyin.com',
+      'www.iesdouyin.com',
+    ],
+  },
 ]
 
 /** First http(s) URL in free text (share sheets often add a title before the link). */

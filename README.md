@@ -1,6 +1,6 @@
 # dlbot Mini App
 
-Telegram Mini App for the **dlbot** media downloader: paste a YouTube, TikTok or Facebook link,
+Telegram Mini App for the **dlbot** media downloader: paste a YouTube, TikTok, Douyin or Facebook link,
 preview it, choose MP4 (with quality) or MP3, watch the progress, and save the file to the device.
 
 Vue 3 (`<script setup lang="ts">`) · TypeScript · Vite · Tailwind CSS · Pinia. No UI library,
@@ -258,6 +258,10 @@ Run in Telegram iOS, Android and Desktop, in both light and dark themes.
 - [ ] MP4 720p → progress shows the stage text, percentage and bar → "Your file is ready" with name,
       size and the expiry countdown → **Save to device** opens the native download sheet (8.0+).
 - [ ] TikTok → MP3 and Facebook → MP4 work end to end.
+- [ ] Douyin share text (`… https://v.douyin.com/xxxx/ 复制此链接…`) → "Douyin link detected" → preview
+      with creator and description → MP4. Without a Douyin session cookie on the server the preview
+      shows "Douyin is blocking our server right now" (E-BLOCKED); set `DOUYIN_COOKIES_FILE` on the
+      bot service (see dlbot `.env.example`) to fix that.
 - [ ] **Cancel** asks for confirmation and returns to the preview with "Download cancelled."
 - [ ] BackButton: preview → paste screen; error → previous step; done → paste screen.
 - [ ] Close the app mid-download and reopen: the progress screen comes back.
